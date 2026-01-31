@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>ER:LC Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- INTRO OVERLAY -->
+<div id="introOverlay">
+    <h1>ER:LC Portfolio</h1>
+</div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <div class="lang-switch">
+        <button onclick="setLang('de')">🇩🇪</button>
+        <button onclick="setLang('en')">🇬🇧</button>
+        <button onclick="toggleTheme()">🌗</button>
+        <button onclick="exportPDF()">📄</button>
+    </div>
+    <button onclick="toggleDashboard()">🛠</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardPanel" class="dashboard-panel">
+    <h3>Admin Dashboard</h3>
+
+    <div id="loginBox">
+        <input type="password" id="password" placeholder="Passwort">
+        <button onclick="login()">Login</button>
+        <p id="loginError"></p>
+    </div>
+
+    <div id="adminArea" style="display:none;">
+        <button onclick="logout()">Logout</button>
+        <hr>
+
+        <input id="serverName" placeholder="Server Name">
+        <input id="emoji" placeholder="Emoji (🚓🔥🛡️)">
+        <input id="rank" placeholder="Rang / Rank">
+        <input id="members" placeholder="Mitglieder / Members">
+        <input id="discord" placeholder="Discord Link">
+        <button onclick="saveServer()">💾</button>
+    </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+    <div class="card">
+        <h1>ER:LC Portfolio</h1>
+        <p id="intro"></p>
+    </div>
+
+    <div class="card">
+        <h2 id="aboutTitle"></h2>
+        <p id="aboutText"></p>
+    </div>
+
+    <div class="card">
+        <h2 id="serverTitle"></h2>
+
+        <select id="sortSelect" onchange="loadServers()">
+            <option value="new">Neueste zuerst</option>
+            <option value="old">Älteste zuerst</option>
+            <option value="name">Name A–Z</option>
+        </select>
+
+        <ul id="serverList" class="server-grid"></ul>
+    </div>
+
+    <footer>© ER:LC Portfolio</footer>
+</div>
+
+<script>
+/* ===== INTRO ANIMATION ===== */
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        document.getElementById("introOverlay").classList.add("hide");
+    }, 1200);
+});
+
+/* ===== THEME ===== */
+function toggleTheme() {
+    document.body.classList.toggle("light");
+    localStorage.setItem(
+        "theme",
+        document.body.classList.contains("light") ? "light" : "dark"
+    );
+}
+if (localStorage.getItem("theme") === "light") {
+    document.body.classList.add("light");
+}
+
+/* ===== TEXT ===== */
+const TEXT = {
+    de: {
+        intro: `
+<strong>Name:</strong> Lukas<br>
+<strong>Alter:</strong> 14–16<br>
+<strong>Schwerpunkt:</strong> Faires, realistisches Roleplay sowie regelkonforme Moderation<br>
+<strong>Erfahrung:</strong> Über 3 Jahre Erfahrung in Moderation sowie Server- und Teamverwaltung<br>
+<strong>Stärken:</strong> Ruhig, fair, hilfsbereit und zuverlässig<br>
+<strong>Hobbys:</strong> Gaming (ER:LC), Scuba Diving, Lesen von Büchern und Musik hören<br>
+<strong>Arbeitsweise:</strong> Sachlich, objektiv und lösungsorientiert<br>
+<strong>Motivation:</strong> Ein positives, respektvolles und faires Spielerlebnis für alle schaffen
+        `,
+        aboutTitle: "Über mich",
+        aboutText: `
+Ich bin 14–16 alt und ein sehr aktiver ER:LC-Spieler, der großen Wert auf faires,
+realistisches und qualitativ hochwertiges Roleplay legt. Seit längerer Zeit beschäftige
+ich mich intensiv mit den Serverregeln sowie den allgemeinen Roleplay-Grundlagen.<br><br>
+
+Als Moderator bleibe ich auch in stressigen oder konfliktreichen Situationen ruhig und
+sachlich. Ich höre mir alle beteiligten Parteien an, prüfe Beweise wie Clips oder
+Chatverläufe und entscheide regelkonform und nachvollziehbar.<br><br>
+
+Mein Ziel ist es, ein angenehmes, respektvolles und realistisches Spielerlebnis für alle
+zu schaffen und Verantwortung gegenüber der Community zu übernehmen.
+        `,
+        serverTitle: "Meine Server",
+        rank: "Rang",
+        members: "Mitglieder"
+    },
+    en: {
+        intro: `
+<strong>Name:</strong> Lukas<br>
+<strong>Age:</strong> 14–16 years<br>
+<strong>Focus:</strong> Fair and realistic roleplay as well as rule-compliant moderation<br>
+<strong>Experience:</strong> Over 3 years of experience in moderation and server/team management<br>
+<strong>Strengths:</strong> Calm, fair, helpful, and reliable<br>
+<strong>Hobbies:</strong> Gaming (ER:LC), scuba diving, reading books, and listening to music<br>
+<strong>Working Style:</strong> Objective, structured, and solution-oriented<br>
+<strong>Motivation:</strong> Creating a positive, respectful, and fair roleplay experience for everyone
+        `,
+        aboutTitle: "About Me",
+        aboutText: `
+I am 14–16 years old and a very active ER:LC player with a strong focus on fair,
+realistic, and high-quality roleplay. I have invested a lot of time in learning
+server rules and general roleplay guidelines, and I always make sure to follow them
+myself while also helping other players understand them clearly.<br><br>
+
+As a moderator, I remain calm and professional even in stressful or heated situations.
+I carefully listen to all involved parties, review evidence such as clips or chat logs,
+and make decisions that are fair, transparent, and fully rule-compliant.<br><br>
+
+Overall, my aim as a moderator is to maintain a respectful, fair, and enjoyable
+roleplay environment for everyone.
+        `,
+        serverTitle: "My Servers",
+        rank: "Rank",
+        members: "Members"
+    }
+};
+
+let currentLang = "de";
+let loggedIn = false;
+let editId = null;
+const PASSWORD = "3872";
+
+/* ===== LANGUAGE ===== */
+function setLang(lang) {
+    currentLang = lang;
+    intro.innerHTML = TEXT[lang].intro;
+    aboutTitle.innerText = TEXT[lang].aboutTitle;
+    aboutText.innerHTML = TEXT[lang].aboutText;
+    serverTitle.innerText = TEXT[lang].serverTitle;
+    loadServers();
+}
+
+/* ===== DASHBOARD ===== */
+function toggleDashboard() {
+    dashboardPanel.classList.toggle("open");
+}
+
+function login() {
+    if (password.value === PASSWORD) {
+        loggedIn = true;
+        loginBox.style.display = "none";
+        adminArea.style.display = "block";
+        loadServers();
+    } else {
+        loginError.innerText = "Wrong password";
+    }
+}
+
+function logout() {
+    loggedIn = false;
+    adminArea.style.display = "none";
+    loginBox.style.display = "block";
+    editId = null;
+    loadServers();
+}
+
+/* ===== SERVERS ===== */
+function saveServer() {
+    const servers = JSON.parse(localStorage.getItem("servers") || "[]");
+
+    const data = {
+        id: editId ?? Date.now(),
+        name: serverName.value,
+        emoji: emoji.value || "🖥️",
+        rank: rank.value,
+        members: members.value,
+        discord: discord.value
+    };
+
+    const index = servers.findIndex(s => s.id === data.id);
+    if (index >= 0) servers[index] = data;
+    else servers.unshift(data);
+
+    localStorage.setItem("servers", JSON.stringify(servers));
+    editId = null;
+    clearInputs();
+    loadServers();
+}
+
+function loadServers() {
+    serverList.innerHTML = "";
+    let servers = JSON.parse(localStorage.getItem("servers") || "[]");
+
+    const sort = sortSelect.value;
+    if (sort === "name") servers.sort((a,b)=>a.name.localeCompare(b.name));
+    if (sort === "old") servers.reverse();
+
+    servers.forEach(s => {
+        serverList.innerHTML += `
+<li class="server-card">
+    <div class="server-emoji">${s.emoji}</div>
+    <h3>${s.name}</h3>
+    <p>${TEXT[currentLang].rank}: ${s.rank}</p>
+    <p>${TEXT[currentLang].members}: ${s.members}</p>
+    <a href="${s.discord}" target="_blank">${s.discord}</a>
+    ${loggedIn ? `
+    <div class="actions">
+        <button onclick="editServer(${s.id})">✏️</button>
+        <button onclick="deleteServer(${s.id})">🗑️</button>
+    </div>` : ``}
+</li>`;
+    });
+}
+
+function editServer(id) {
+    const s = JSON.parse(localStorage.getItem("servers")).find(x => x.id === id);
+    serverName.value = s.name;
+    emoji.value = s.emoji;
+    rank.value = s.rank;
+    members.value = s.members;
+    discord.value = s.discord;
+    editId = id;
+    toggleDashboard();
+}
+
+function deleteServer(id) {
+    if (!loggedIn) return;
+    let servers = JSON.parse(localStorage.getItem("servers"));
+    servers = servers.filter(s => s.id !== id);
+    localStorage.setItem("servers", JSON.stringify(servers));
+    loadServers();
+}
+
+function clearInputs() {
+    serverName.value = "";
+    emoji.value = "";
+    rank.value = "";
+    members.value = "";
+    discord.value = "";
+}
+
+function exportPDF() {
+    window.print();
+}
+
+document.addEventListener("DOMContentLoaded", () => setLang("de"));
+</script>
+
+</body>
+</html>

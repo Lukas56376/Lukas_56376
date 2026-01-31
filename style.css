@@ -1,0 +1,121 @@
+/* ===== BASE ===== */
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #e8eaf0;
+    transition: background 0.4s, color 0.4s;
+}
+
+/* LIGHT MODE */
+body.light {
+    background: linear-gradient(135deg, #f2f4f8, #e6e9f0);
+    color: #1f2937;
+}
+
+/* INTRO */
+#introOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #5865f2, #7a82ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.6s;
+}
+#introOverlay h1 {
+    color: white;
+    font-size: 42px;
+}
+#introOverlay.hide {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* TOP BAR */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    backdrop-filter: blur(10px);
+}
+
+/* BUTTONS */
+button {
+    background: linear-gradient(135deg, #5865f2, #7a82ff);
+    border: none;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* CONTENT */
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 30px;
+}
+
+/* CARDS */
+.card {
+    background: rgba(30,34,50,0.9);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 28px;
+}
+body.light .card {
+    background: white;
+}
+
+/* SERVERS */
+.server-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+}
+
+.server-card {
+    background: rgba(15,18,30,0.9);
+    border-radius: 18px;
+    padding: 20px;
+}
+body.light .server-card {
+    background: #f9fafb;
+}
+
+.server-emoji {
+    font-size: 42px;
+}
+
+/* DASHBOARD */
+.dashboard-panel {
+    position: fixed;
+    right: -340px;
+    top: 70px;
+    width: 320px;
+    background: #111827;
+    padding: 20px;
+    transition: right 0.4s;
+}
+.dashboard-panel.open {
+    right: 0;
+}
+
+/* ACTIONS */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    opacity: 0.6;
+    margin-top: 40px;
+}
